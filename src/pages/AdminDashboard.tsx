@@ -11,7 +11,6 @@ import BlogsManager from '@/components/admin/BlogsManager';
 import SiteSectionsManager from '@/components/admin/SiteSectionsManager';
 import CVManager from '@/components/admin/CVManager';
 import AnalyticsOverview from '@/components/admin/AnalyticsOverview';
-import PartnersManager from '@/components/admin/PartnersManager';
 import { useNavigate } from 'react-router-dom';
 
 const AdminDashboard = () => {
@@ -134,7 +133,9 @@ const AdminDashboard = () => {
               </TabsContent>
 
               <TabsContent value="partners" className="space-y-6">
-                <PartnersManager />
+                <p className="text-muted-foreground">
+                  Client logos are published from the site’s source files. Update the logo assets and client links in the repository, then deploy.
+                </p>
               </TabsContent>
             </Tabs>
           </div>
