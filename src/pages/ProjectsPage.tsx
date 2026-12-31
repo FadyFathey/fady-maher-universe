@@ -1,10 +1,10 @@
-import React, { useEffect, useMemo } from "react";
+import React from "react";
 import { ArrowLeft, ExternalLink, Calendar, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { OptimizedImage } from "@/components/ui/optimized-image";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import SeoHead from "@/components/SeoHead";
@@ -12,84 +12,19 @@ import CaseStudySections from "@/components/CaseStudySections";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { projectPath } from "@/lib/slugify";
-import { useProjects } from "@/hooks/useProjects";
+import { visibleProjects } from "@/data/portfolioProjects";
 import {
   findProjectBySlug,
-  getVisibleProjects,
   normalizeProject,
   type ProjectRecord,
 } from "@/lib/projects";
 
-type LocationState = {
-  project?: ProjectRecord;
-};
-
 const ProjectsPage = () => {
   const { slug } = useParams<{ slug?: string }>();
-  const location = useLocation();
   const { t, i18n } = useTranslation();
-  const { data: projects = [], isLoading, isError, refetch } = useProjects();
+  const selectedProject = findProjectBySlug(visibleProjects, slug);
 
-  const navigationProject = (location.state as LocationState | null)?.project;
-  const visibleProjects = getVisibleProjects(projects);
-
-  const selectedProject = useMemo(() => {
-    if (!slug) return null;
-
-    const fromNavigation =
-      navigationProject && findProjectBySlug([navigationProject], slug);
-    if (fromNavigation) return fromNavigation;
-
-    return findProjectBySlug(visibleProjects, slug);
-  }, [slug, navigationProject, visibleProjects]);
-
-  useEffect(() => {
-    if (selectedProject?.id) {
-      supabaseSafeIncrementView(selectedProject.id);
-    }
-  }, [selectedProject?.id]);
-
-  const showDetailLoading = Boolean(slug && isLoading && !selectedProject);
-  const showDetailNotFound = Boolean(slug && !isLoading && !selectedProject && !isError);
-  const showDetailError = Boolean(slug && isError && !selectedProject);
-
-  if (showDetailLoading) {
-    return (
-      <div className="min-h-screen bg-background">
-        <Navigation />
-        <main className="pt-20">
-          <div className="max-w-4xl mx-auto px-4 py-12 animate-pulse space-y-6">
-            <div className="h-8 w-48 bg-muted rounded" />
-            <div className="h-64 bg-muted rounded-lg" />
-            <div className="h-4 bg-muted rounded w-full" />
-            <div className="h-4 bg-muted rounded w-2/3" />
-          </div>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
-
-  if (showDetailError) {
-    return (
-      <div className="min-h-screen bg-background">
-        <Navigation />
-        <main className="pt-20 text-center py-20 px-4">
-          <h1 className="text-2xl font-bold mb-4">{t("common.error")}</h1>
-          <p className="text-muted-foreground mb-6">{t("projects.load_error")}</p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Button onClick={() => refetch()}>{t("common.retry", "Try Again")}</Button>
-            <Button variant="outline" asChild>
-              <Link to="/projects">{t("projects.back_to_projects")}</Link>
-            </Button>
-          </div>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
-
-  if (showDetailNotFound) {
+  if (slug && !selectedProject) {
     return (
       <div className="min-h-screen bg-background">
         <Navigation />
@@ -129,21 +64,7 @@ const ProjectsPage = () => {
             </p>
           </div>
 
-          {isLoading ? (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {[1, 2, 3, 4, 5, 6].map((i) => (
-                <Card key={i} className="animate-pulse">
-                  <CardHeader className="p-0">
-                    <div className="h-48 bg-muted rounded-t-lg" />
-                  </CardHeader>
-                  <CardContent className="p-6">
-                    <div className="h-4 bg-muted rounded mb-2" />
-                    <div className="h-4 bg-muted rounded w-2/3" />
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          ) : visibleProjects.length === 0 ? (
+          {visibleProjects.length === 0 ? (
             <div className="text-center py-16">
               <h2 className="text-2xl font-semibold mb-4">{t("projects.no_projects")}</h2>
               <p className="text-muted-foreground">{t("projects.no_projects_desc")}</p>
@@ -154,7 +75,6 @@ const ProjectsPage = () => {
                 <Link
                   key={project.id}
                   to={projectPath(project.slug, project.id)}
-                  state={{ project }}
                   className="block"
                 >
                   <Card className="group hover:shadow-lg transition-all duration-300 h-full">
@@ -328,15 +248,6 @@ function ProjectDetailView({
       <Footer />
     </div>
   );
-}
-
-async function supabaseSafeIncrementView(projectId: string) {
-  try {
-    const { supabase } = await import("@/integrations/supabase/client");
-    await supabase.rpc("increment_project_view", { project_id: projectId });
-  } catch {
-    // Non-critical analytics call — never block page render
-  }
 }
 
 export default ProjectsPage;

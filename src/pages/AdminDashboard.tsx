@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { LogOut, FileText, FolderOpen, User, Layout, BarChart3, Building2 } from 'lucide-react';
 import AdminProtectedRoute from '@/components/admin/AdminProtectedRoute';
-import ProjectsManager from '@/components/admin/ProjectsManager';
+import { visibleProjects } from '@/data/portfolioProjects';
 import BlogsManager from '@/components/admin/BlogsManager';
 import SiteSectionsManager from '@/components/admin/SiteSectionsManager';
 import CVManager from '@/components/admin/CVManager';
@@ -119,7 +119,14 @@ const AdminDashboard = () => {
               </TabsContent>
 
               <TabsContent value="projects" className="space-y-6">
-                <ProjectsManager />
+                <p className="text-muted-foreground">
+                  Projects are published from the site's source files. Update the project data and images in the repository and deploy to publish changes.
+                </p>
+                <ul className="list-disc space-y-2 ps-5">
+                  {visibleProjects.map((project) => (
+                    <li key={project.id}>{project.title}</li>
+                  ))}
+                </ul>
               </TabsContent>
 
               <TabsContent value="blogs" className="space-y-6">

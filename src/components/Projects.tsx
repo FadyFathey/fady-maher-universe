@@ -6,14 +6,11 @@ import { Button } from "@/components/ui/button";
 import { OptimizedImage } from "@/components/ui/optimized-image";
 import { useTranslation } from "react-i18next";
 import { projectPath } from "@/lib/slugify";
-import { useProjects } from "@/hooks/useProjects";
-import { getVisibleProjects, type ProjectRecord } from "@/lib/projects";
+import { visibleProjects } from "@/data/portfolioProjects";
+import type { ProjectRecord } from "@/lib/projects";
 
 const Projects = () => {
   const { t, i18n } = useTranslation();
-  const { data: projects = [], isLoading } = useProjects();
-
-  const visibleProjects = getVisibleProjects(projects);
   const featuredProjects = visibleProjects.filter((p) => p.featured);
   const homeProjects =
     featuredProjects.length > 0 ? featuredProjects : visibleProjects;
@@ -25,7 +22,6 @@ const Projects = () => {
       <Link
         key={project.id}
         to={path}
-        state={{ project }}
         className="block"
       >
         <Card className="group cursor-pointer hover:shadow-lg transition-all duration-300 h-full">
@@ -93,21 +89,7 @@ const Projects = () => {
           </p>
         </div>
 
-        {isLoading ? (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {[1, 2, 3].map((i) => (
-              <Card key={i} className="animate-pulse">
-                <CardHeader className="p-0">
-                  <div className="h-48 bg-muted rounded-t-lg" />
-                </CardHeader>
-                <CardContent className="p-6 space-y-3">
-                  <div className="h-4 bg-muted rounded" />
-                  <div className="h-4 w-2/3 bg-muted rounded" />
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        ) : homeProjects.length === 0 ? (
+        {homeProjects.length === 0 ? (
           <div className="text-center py-10">
             <p className="text-muted-foreground">{t("projects.no_projects")}</p>
           </div>

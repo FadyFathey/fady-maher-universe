@@ -2,23 +2,11 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { visibleProjects } from '@/data/portfolioProjects';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Eye, FolderOpen, FileText, TrendingUp, Users, Globe } from 'lucide-react';
 
 const AnalyticsOverview = () => {
-  // Fetch projects analytics
-  const { data: projectsData = [] } = useQuery({
-    queryKey: ['projects-analytics'],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('projects')
-        .select('views');
-      
-      if (error) throw error;
-      return data;
-    }
-  });
-
   // Fetch blogs analytics
   const { data: blogsData = [] } = useQuery({
     queryKey: ['blogs-analytics'],
@@ -53,8 +41,7 @@ const AnalyticsOverview = () => {
   });
 
   // Calculate metrics
-  const totalProjects = projectsData.length;
-  const totalProjectViews = projectsData.reduce((sum, project) => sum + (project.views || 0), 0);
+  const totalProjects = visibleProjects.length;
   const totalBlogs = blogsData.length;
   const totalBlogViews = blogsData.reduce((sum, blog) => sum + (blog.views || 0), 0);
 
@@ -76,12 +63,6 @@ const AnalyticsOverview = () => {
       value: totalProjects,
       icon: FolderOpen,
       description: "Published projects"
-    },
-    {
-      title: "Project Views",
-      value: totalProjectViews,
-      icon: Eye,
-      description: "Project detail views"
     },
     {
       title: "Total Blog Posts", 
