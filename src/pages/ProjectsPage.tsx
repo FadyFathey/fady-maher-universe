@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useLayoutEffect } from "react";
 import { ArrowLeft, ExternalLink, Calendar, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -145,6 +145,10 @@ function ProjectDetailView({
   t: TFunction;
   i18n: { language: string };
 }) {
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [project.id]);
+
   const safeProject = normalizeProject(project as unknown as Record<string, unknown>);
   const techStack = safeProject.tech_stack;
 
