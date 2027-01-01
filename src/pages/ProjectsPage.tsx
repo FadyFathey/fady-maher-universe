@@ -1,257 +1,166 @@
-import React, { useLayoutEffect } from "react";
-import { ArrowLeft, ExternalLink, Calendar, ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { OptimizedImage } from "@/components/ui/optimized-image";
-import { Link, useParams } from "react-router-dom";
-import Navigation from "@/components/Navigation";
-import Footer from "@/components/Footer";
+import { useLayoutEffect } from "react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { Link, useParams, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import PortfolioFrame, { usePortfolioCopy } from "@/components/PortfolioFrame";
+import PortfolioProjectCard, { ProjectImage } from "@/components/PortfolioProjectCard";
 import SeoHead from "@/components/SeoHead";
 import CaseStudySections from "@/components/CaseStudySections";
-import { useTranslation } from "react-i18next";
-import type { TFunction } from "i18next";
 import { projectPath } from "@/lib/slugify";
 import { visibleProjects } from "@/data/portfolioProjects";
-import {
-  findProjectBySlug,
-  normalizeProject,
-  type ProjectRecord,
-} from "@/lib/projects";
+import { projectCases, projectCategories, type ProjectCategory } from "@/data/projectCopy";
+import { findProjectBySlug } from "@/lib/projects";
+import "./portfolioProjects.css";
 
-const ProjectsPage = () => {
+export default function ProjectsPage() {
   const { slug } = useParams<{ slug?: string }>();
-  const { t, i18n } = useTranslation();
-  const selectedProject = findProjectBySlug(visibleProjects, slug);
-
-  if (slug && !selectedProject) {
-    return (
-      <div className="min-h-screen bg-background">
-        <Navigation />
-        <main className="pt-20 text-center py-20 px-4">
-          <h1 className="text-2xl font-bold mb-4">{t("projects.not_found")}</h1>
-          <Button asChild>
-            <Link to="/projects">{t("projects.back_to_projects")}</Link>
-          </Button>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
-
-  if (selectedProject) {
-    return (
-      <ProjectDetailView project={selectedProject} t={t} i18n={i18n} />
-    );
-  }
-
-  return (
-    <div className="min-h-screen bg-background">
-      <SeoHead
-        title="Case Studies & Projects | Fady Fathey Maher"
-        description={t("projects.featured_subtitle")}
-        path="/projects"
-      />
-      <Navigation />
-      <main className="pt-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="text-center space-y-4 mb-16">
-            <h1 className="text-4xl sm:text-5xl font-bold text-gradient">
-              {t("projects.case_studies_title")}
-            </h1>
-            <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-              {t("projects.case_studies_subtitle")}
-            </p>
-          </div>
-
-          {visibleProjects.length === 0 ? (
-            <div className="text-center py-16">
-              <h2 className="text-2xl font-semibold mb-4">{t("projects.no_projects")}</h2>
-              <p className="text-muted-foreground">{t("projects.no_projects_desc")}</p>
-            </div>
-          ) : (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {visibleProjects.map((project) => (
-                <Link
-                  key={project.id}
-                  to={projectPath(project.slug, project.id)}
-                  className="block"
-                >
-                  <Card className="group hover:shadow-lg transition-all duration-300 h-full">
-                    <CardHeader className="p-0">
-                      {project.image_url ? (
-                        <div className="relative overflow-hidden rounded-t-lg">
-                          <OptimizedImage
-                            src={project.image_url}
-                            alt={project.title}
-                            className="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105"
-                            fallbackContent={
-                              <div className="h-48 bg-gradient-to-br from-primary/20 to-primary/5 rounded-t-lg flex items-center justify-center">
-                                <div className="text-primary/60 text-6xl font-bold">
-                                  {project.title.charAt(0)}
-                                </div>
-                              </div>
-                            }
-                          />
-                        </div>
-                      ) : (
-                        <div className="h-48 bg-gradient-to-br from-primary/20 to-primary/5 rounded-t-lg flex items-center justify-center">
-                          <div className="text-primary/60 text-6xl font-bold">
-                            {project.title.charAt(0)}
-                          </div>
-                        </div>
-                      )}
-                    </CardHeader>
-                    <CardContent className="p-6 space-y-4">
-                      <h3 className="text-xl font-semibold group-hover:text-primary transition-colors duration-200 line-clamp-2">
-                        {project.title}
-                      </h3>
-                      <p className="text-muted-foreground text-sm leading-relaxed line-clamp-3">
-                        {project.description}
-                      </p>
-                      {project.results && (
-                        <p className="text-sm font-medium text-primary line-clamp-2">
-                          {project.results}
-                        </p>
-                      )}
-                    </CardContent>
-                  </Card>
-                </Link>
-              ))}
-            </div>
-          )}
-
-          <div className="text-center mt-16">
-            <Button asChild variant="outline">
-              <Link to="/">
-                <ArrowLeft className={`mr-2 h-4 w-4 ${i18n.language === "ar" ? "rotate-180" : ""}`} />
-                {t("projects.back_to_portfolio")}
-              </Link>
-            </Button>
-          </div>
-        </div>
-      </main>
-      <Footer />
-    </div>
+  const [search] = useSearchParams();
+  const { t } = useTranslation();
+  const { rtl, copy } = usePortfolioCopy();
+  const lang = rtl ? "ar" : "en";
+  const project = findProjectBySlug(visibleProjects, slug);
+  const categories = projectCategories[lang];
+  const filterTypes = (Object.keys(categories) as ProjectCategory[]).filter(type =>
+    visibleProjects.some(item => projectCases[item.id]?.category === type)
   );
-};
+  const selectedFilter = filterTypes.find(type => type === search.get("type"));
+  const heading = t("projects.case_studies_title");
+  const introduction = rtl
+    ? "مواقع ومتاجر وأنظمة ويب. اختار نوع المشروع وشوف إيه اللي اتنفّذ فيه."
+    : "Websites, stores, and web apps. Pick a project type to see what I built.";
+  const arrow = rtl ? "work-arrow work-arrow-rtl" : "work-arrow";
+  const imageFallback = t("projects.image_unavailable");
 
-function ProjectDetailView({
-  project,
-  t,
-  i18n,
-}: {
-  project: ProjectRecord;
-  t: TFunction;
-  i18n: { language: string };
-}) {
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
-  }, [project.id]);
+  }, [slug]);
 
-  const safeProject = normalizeProject(project as unknown as Record<string, unknown>);
-  const techStack = safeProject.tech_stack;
+  if (slug && !project) {
+    return (
+      <PortfolioFrame>
+        <main className="shell work-list">
+          <div className="work-intro">
+            <h1>{t("projects.not_found")}</h1>
+            <Link className="button primary" to="/projects">{t("projects.back_to_projects")}</Link>
+          </div>
+        </main>
+      </PortfolioFrame>
+    );
+  }
+
+  if (project) {
+    const profile = projectCases[project.id];
+    const detail = profile?.[lang];
+    const name = profile?.name ?? project.title;
+    const description = detail?.summary ?? project.description;
+    const title = detail ? `${name} — ${detail.title}` : name;
+    const liveLink = profile?.availability === "archived" ? null : project.live_demo_link;
+    const visitLabel = profile?.availability === "demo"
+      ? (rtl ? "افتح النسخة التجريبية" : "Open the demo")
+      : t("projects.live_demo");
+
+    return (
+      <PortfolioFrame>
+        <SeoHead title={`${title} | ${copy.name}`} description={description} path={projectPath(project.slug, project.id)} />
+        <main className="shell work-detail portfolio-case">
+          <Link className="link work-back" to="/projects"><ArrowLeft className={arrow} size={16} />{t("projects.back_to_projects")}</Link>
+          <header className="case-hero">
+            <div>
+              {profile && (
+                <p className="eyebrow">
+                  {categories[profile.category]}
+                  {profile.availability === "demo" && (rtl ? " · مشروع تجريبي" : " · Demo project")}
+                </p>
+              )}
+              <h1><bdi>{name}</bdi>{detail && <span className="case-title-detail">{detail.title}</span>}</h1>
+              <p className="case-lead">{description}</p>
+              <div className="actions">
+                {liveLink && (
+                  <a className="button primary" href={liveLink} target="_blank" rel="noopener noreferrer">
+                    {visitLabel}<ArrowUpRight size={15} aria-hidden="true" />
+                  </a>
+                )}
+                {detail && <Link className="button secondary" to="#project-delivery">{rtl ? "تفاصيل التنفيذ" : "What I built"} ↓</Link>}
+              </div>
+            </div>
+            {project.image_url && (
+              <figure className="case-preview">
+                <div className="case-preview-bar">
+                  <i aria-hidden="true" /><i aria-hidden="true" /><i aria-hidden="true" />
+                  <figcaption>{rtl ? "لقطة من المشروع" : "Project screenshot"}</figcaption>
+                </div>
+                <ProjectImage project={project} alt={title} fallback={imageFallback} eager />
+              </figure>
+            )}
+          </header>
+          {detail && (
+            <>
+              <dl className="case-facts">
+                <div><dt>{rtl ? "دوري" : "My role"}</dt><dd>{detail.role}</dd></div>
+                {profile?.availability === "archived" && (
+                  <div><dt>{rtl ? "المعاينة" : "Preview"}</dt><dd>{rtl ? "لقطة من المشروع. الرابط الأصلي غير متاح حاليًا." : "Project screenshot. The original URL is currently unavailable."}</dd></div>
+                )}
+              </dl>
+              <div className="case-story" id="project-delivery">
+                <section>
+                  <h2>{rtl ? "المشروع كان محتاج يعمل إيه؟" : "What the project needed to do"}</h2>
+                  <p>{detail.purpose}</p>
+                </section>
+                <section>
+                  <h2>{rtl ? "إيه اللي نفّذته؟" : "What I built"}</h2>
+                  <ul>{detail.delivered.map(feature => <li key={feature}>{feature}</li>)}</ul>
+                </section>
+              </div>
+            </>
+          )}
+          <div className="case-bottom">
+            <CaseStudySections project={project} />
+            {!!project.tech_stack.length && (
+              <section>
+                <h2>{t("projects.tech_used")}</h2>
+                <ul className="work-tags">
+                  {project.tech_stack.map(tech => <li key={tech} dir="auto">{tech}</li>)}
+                </ul>
+              </section>
+            )}
+            <Link className="button primary" to="/#contact">{t("projects.similar_cta")} ↗</Link>
+          </div>
+        </main>
+      </PortfolioFrame>
+    );
+  }
+
+  const projects = selectedFilter
+    ? visibleProjects.filter(item => projectCases[item.id]?.category === selectedFilter)
+    : visibleProjects;
 
   return (
-    <div className="min-h-screen bg-background">
-      <SeoHead
-        title={`${safeProject.title} | Case Study | Fady Fathey Maher`}
-        description={safeProject.description || safeProject.title}
-        path={projectPath(safeProject.slug, safeProject.id)}
-      />
-      <Navigation />
-      <main className="pt-20">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <Button variant="ghost" asChild className="mb-8 hover:bg-accent">
-            <Link to="/projects">
-              <ArrowLeft className={`mr-2 h-4 w-4 ${i18n.language === "ar" ? "rotate-180" : ""}`} />
-              {t("projects.back_to_projects")}
-            </Link>
-          </Button>
-
-          <div className="space-y-8">
-            {safeProject.image_url && (
-              <div className="relative aspect-video rounded-lg overflow-hidden">
-                <OptimizedImage
-                  src={safeProject.image_url}
-                  alt={safeProject.title}
-                  className="w-full h-full object-cover"
-                  fallbackContent={
-                    <span className="text-muted-foreground">
-                      {t("projects.image_unavailable")}
-                    </span>
-                  }
-                />
-              </div>
-            )}
-
-            <header className="space-y-4">
-              <h1 className="text-4xl font-bold text-gradient">{safeProject.title}</h1>
-              {safeProject.created_at && (
-                <div className="flex items-center text-sm text-muted-foreground">
-                  <Calendar className="mr-1 h-4 w-4" />
-                  {new Date(safeProject.created_at).toLocaleDateString(
-                    i18n.language === "ar" ? "ar-EG" : "en-US",
-                    { year: "numeric", month: "long" }
-                  )}
-                </div>
-              )}
-              {safeProject.live_demo_link && (
-                <div>
-                  <Button size="lg" asChild>
-                    <a
-                      href={safeProject.live_demo_link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <ExternalLink className="mr-2 h-4 w-4" />
-                      {t("projects.live_demo")}
-                    </a>
-                  </Button>
-                </div>
-              )}
-            </header>
-
-            <CaseStudySections project={safeProject} />
-
-            {safeProject.description && (
-              <div className="prose prose-lg max-w-none dark:prose-invert">
-                <h2 className="text-foreground">{t("projects.about_project")}</h2>
-                <p className="leading-relaxed text-muted-foreground">
-                  {safeProject.description}
-                </p>
-              </div>
-            )}
-
-            {techStack.length > 0 && (
-              <div className="space-y-4">
-                <h2 className="text-lg font-semibold text-muted-foreground">
-                  {t("projects.tech_used")}
-                </h2>
-                <div className="flex flex-wrap gap-2">
-                  {techStack.map((tech) => (
-                    <Badge key={tech} variant="secondary" className="text-sm">
-                      {tech}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <div className="pt-4 border-t">
-              <Button asChild size="lg">
-                <Link to="/#contact">
-                  {t("projects.similar_cta")}
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Link>
-              </Button>
-            </div>
+    <PortfolioFrame>
+      <SeoHead title={`${heading} | ${copy.name}`} description={introduction} path="/projects" />
+      <main className="shell work-list">
+        <header className="work-intro">
+          <h1>{heading}</h1>
+          <p>{introduction}</p>
+        </header>
+        {filterTypes.length > 0 && (
+          <nav className="work-filters" aria-label={rtl ? "نوع المشروع" : "Project type"}>
+            <Link to="/projects" aria-current={selectedFilter ? undefined : "true"}>{rtl ? "الكل" : "All"}</Link>
+            {filterTypes.map(type => (
+              <Link key={type} to={`/projects?type=${type}`} aria-current={selectedFilter === type ? "true" : undefined}>
+                {categories[type]}
+              </Link>
+            ))}
+          </nav>
+        )}
+        {projects.length === 0 ? (
+          <div className="work-intro"><h2>{t("projects.no_projects")}</h2><p>{t("projects.no_projects_desc")}</p></div>
+        ) : (
+          <div className="work-grid">
+            {projects.map(item => <PortfolioProjectCard key={item.id} project={item} rtl={rtl} />)}
           </div>
-        </div>
+        )}
+        <Link className="button secondary work-return" to="/#top"><ArrowLeft className={arrow} size={16} />{t("projects.back_to_portfolio")}</Link>
       </main>
-      <Footer />
-    </div>
+    </PortfolioFrame>
   );
 }
-
-export default ProjectsPage;

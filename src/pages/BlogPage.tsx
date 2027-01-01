@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { ArrowLeft, Calendar, Tag, Clock, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -6,8 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { OptimizedImage } from "@/components/ui/optimized-image";
 import { Separator } from "@/components/ui/separator";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import Navigation from "@/components/Navigation";
-import Footer from "@/components/Footer";
+import PortfolioFrame, { usePortfolioCopy } from "@/components/PortfolioFrame";
 import BlogContent from "@/components/BlogContent";
 import SeoHead from "@/components/SeoHead";
 import { useQuery } from "@tanstack/react-query";
@@ -18,7 +17,12 @@ import { blogPath } from "@/lib/slugify";
 const BlogPage = () => {
   const { slug } = useParams<{ slug?: string }>();
   const navigate = useNavigate();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const { rtl, copy } = usePortfolioCopy();
+
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [slug]);
 
   const { data: blogs = [], isLoading } = useQuery({
     queryKey: ["published-blogs", "blog-page", "with-display-order"],
@@ -54,25 +58,24 @@ const BlogPage = () => {
 
   useEffect(() => {
     if (selectedPost?.id) {
-      supabase.rpc("increment_blog_view", { blog_id: selectedPost.id }).catch(() => {});
+      void Promise.resolve(supabase.rpc("increment_blog_view", { blog_id: selectedPost.id })).catch(() => {});
     }
   }, [selectedPost?.id]);
 
   if (selectedPost) {
     return (
-      <div className="min-h-screen bg-background">
+      <PortfolioFrame>
         <SeoHead
           title={`${selectedPost.title} | Fady Fathey Maher`}
           description={selectedPost.excerpt}
           path={blogPath(selectedPost.slug, selectedPost.id)}
           type="article"
         />
-        <Navigation />
-        <main className="pt-20">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <main className="shell work-detail blog-detail">
+          <div>
             <Button variant="ghost" asChild className="mb-8 hover:bg-accent transition-colors">
               <Link to="/blog">
-                <ArrowLeft className={`mr-2 h-4 w-4 ${i18n.language === "ar" ? "rotate-180" : ""}`} />
+                <ArrowLeft className={`mr-2 h-4 w-4 ${rtl ? "rotate-180" : ""}`} />
                 {t("blog.back_to_blog")}
               </Link>
             </Button>
@@ -80,7 +83,7 @@ const BlogPage = () => {
             <article className="max-w-3xl mx-auto">
               <header className="mb-12 space-y-8">
                 <div className="space-y-6">
-                  <h1 className="text-4xl sm:text-5xl font-bold leading-tight text-foreground tracking-tight">
+                  <h1 className="text-4xl sm:text-5xl font-bold leading-tight tracking-tight" dir="auto">
                     {selectedPost.title}
                   </h1>
                   <p className="text-xl text-muted-foreground leading-relaxed font-light max-w-2xl">
@@ -89,17 +92,17 @@ const BlogPage = () => {
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-4 py-6">
-                  <div className="flex items-center space-x-6 text-sm text-muted-foreground">
-                    <div className="flex items-center space-x-2">
+                  <div className="flex flex-wrap items-center gap-6 text-sm text-muted-foreground">
+                    <div className="flex items-center gap-2">
                       <Calendar className="h-4 w-4" />
                       <time dateTime={selectedPost.created_at}>
                         {new Date(selectedPost.created_at).toLocaleDateString(
-                          i18n.language === "ar" ? "ar-EG" : "en-US",
+                          rtl ? "ar-EG" : "en-US",
                           { year: "numeric", month: "long", day: "numeric" }
                         )}
                       </time>
                     </div>
-                    <div className="flex items-center space-x-2">
+                    <div className="flex items-center gap-2">
                       <Clock className="h-4 w-4" />
                       <span>
                         {t("blog.min_read", {
@@ -128,13 +131,13 @@ const BlogPage = () => {
                     <OptimizedImage
                       src={selectedPost.image_url}
                       alt={selectedPost.title}
-                      className="w-full h-full object-cover"
+                      className="w-full object-cover aspect-video"
                     />
                   </div>
                 </div>
               )}
 
-              <div className="article-content">
+              <div className="article-content" dir="auto">
                 <BlogContent content={selectedPost.content} />
               </div>
 
@@ -150,22 +153,20 @@ const BlogPage = () => {
             </article>
           </div>
         </main>
-        <Footer />
-      </div>
+      </PortfolioFrame>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <PortfolioFrame>
       <SeoHead
-        title="Blog | React & Frontend Insights | Fady Fathey Maher"
+        title={`${t("blog.blog_title")} | ${copy.name}`}
         description={t("blog.blog_subtitle")}
         path="/blog"
       />
-      <Navigation />
-      <main className="pt-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="text-center space-y-4 mb-16">
+      <main className="shell work-list blog-list">
+        <div>
+          <div className="work-intro">
             <h1 className="text-4xl sm:text-5xl font-bold text-gradient">
               {t("blog.blog_title")}
             </h1>
@@ -227,16 +228,15 @@ const BlogPage = () => {
 
           <div className="text-center mt-16">
             <Button asChild variant="outline">
-              <Link to="/">
-                <ArrowLeft className={`mr-2 h-4 w-4 ${i18n.language === "ar" ? "rotate-180" : ""}`} />
+              <Link to="/#top">
+                <ArrowLeft className={`mr-2 h-4 w-4 ${rtl ? "rotate-180" : ""}`} />
                 {t("projects.back_to_portfolio")}
               </Link>
             </Button>
           </div>
         </div>
       </main>
-      <Footer />
-    </div>
+    </PortfolioFrame>
   );
 };
 

@@ -20,7 +20,7 @@
     "solution": null,
     "results": null,
     "metrics": [],
-    "display_order": null
+    "display_order": 1
   },
   {
     "id": "09bcd4a0-daf5-454c-8d27-d1735c73f4d7",
@@ -44,7 +44,7 @@
     "solution": null,
     "results": null,
     "metrics": [],
-    "display_order": null
+    "display_order": 0
   },
   {
     "id": "cfe3f35d-f521-4607-a4aa-d7756f225c22",
@@ -67,7 +67,7 @@
     "solution": null,
     "results": null,
     "metrics": [],
-    "display_order": null
+    "display_order": 4
   },
   {
     "id": "f41ed217-84e1-4034-b536-393f42267cb7",
@@ -90,7 +90,7 @@
     "solution": null,
     "results": null,
     "metrics": [],
-    "display_order": null
+    "display_order": 2
   },
   {
     "id": "77f7b77e-c1f6-4c9e-94c6-3937f3d32499",
@@ -113,7 +113,7 @@
     "solution": null,
     "results": null,
     "metrics": [],
-    "display_order": null
+    "display_order": 5
   },
   {
     "id": "147ed5f4-57ae-4907-b245-13fb3837163c",
@@ -136,7 +136,7 @@
     "solution": null,
     "results": null,
     "metrics": [],
-    "display_order": null
+    "display_order": 6
   },
   {
     "id": "ddb24015-4f83-4ff9-8498-d406a30df132",
@@ -159,7 +159,7 @@
     "solution": null,
     "results": null,
     "metrics": [],
-    "display_order": null
+    "display_order": 7
   },
   {
     "id": "0353d071-a808-4226-b815-9ef726f0f1d2",
@@ -183,7 +183,7 @@
     "solution": null,
     "results": null,
     "metrics": [],
-    "display_order": null
+    "display_order": 8
   },
   {
     "id": "71c91a07-8923-469d-8910-203c580bdac0",
@@ -200,7 +200,7 @@
     "image_url": "/projects/71c91a07-8923-469d-8910-203c580bdac0.png",
     "featured": false,
     "created_at": "2025-06-04T14:05:19.135829+00:00",
-    "visible": true,
+    "visible": false,
     "slug": null,
     "challenge": null,
     "solution": null,
@@ -223,7 +223,7 @@
     "image_url": "/projects/e9ea58cd-8567-4d60-9d09-26914a85e4a8.png",
     "featured": false,
     "created_at": "2025-06-04T13:16:29.816145+00:00",
-    "visible": true,
+    "visible": false,
     "slug": null,
     "challenge": null,
     "solution": null,
@@ -254,7 +254,7 @@
     "solution": null,
     "results": null,
     "metrics": [],
-    "display_order": 9
+    "display_order": 3
   },
   {
     "id": "6cdedce0-2d61-48f0-a5c1-4bd8d8a5365b",
@@ -277,6 +277,6 @@
     "solution": null,
     "results": null,
     "metrics": [],
-    "display_order": null
+    "display_order": 9
   }
 ]

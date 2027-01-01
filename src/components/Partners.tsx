@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 
-const partners = [
+export const partners = [
   { name: "O2 Volta", image: "o2-volta.png", website: "https://o2volta.com/" },
   { name: "Unity Specialty Clinics", image: "unity-clinics.png", website: "https://unity-clinics.com/", dark: true },
   { name: "Cairo Kidney Center", image: "cairo-kidney-center.jpg", website: "https://www.linkedin.com/company/cairo-kidney-center" },

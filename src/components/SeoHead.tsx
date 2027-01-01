@@ -19,7 +19,7 @@ const SeoHead = ({
 }: SeoHeadProps) => {
   const { i18n } = useTranslation();
   const url = `${SITE_URL}${path}`;
-  const lang = i18n.language === "ar" ? "ar" : "en";
+  const lang = i18n.resolvedLanguage === "ar" ? "ar" : "en";
 
   return (
     <Helmet>
