@@ -1,10 +1,12 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { landingCopy } from "@/pages/landingCopy";
 import "@/pages/portfolioLanding.css";
+
+const smoothScrollPreference = "portfolio-smooth-scroll";
 
 export function usePortfolioCopy() {
   const { i18n } = useTranslation();
@@ -16,22 +18,28 @@ export function usePortfolioCopy() {
 
 export default function PortfolioFrame({ children, home = false }: { children: ReactNode; home?: boolean }) {
   const { i18n, rtl, copy, whatsapp } = usePortfolioCopy();
-  const frame = useRef<HTMLDivElement>(null);
   const scroller = useRef<Lenis | null>(null);
   const { pathname, hash } = useLocation();
+  const [smoothScrollEnabled, setSmoothScrollEnabled] = useState(() => {
+    try {
+      return localStorage.getItem(smoothScrollPreference) === "on";
+    } catch {
+      return false;
+    }
+  });
 
   useEffect(() => {
-    if (!frame.current) return;
-
-    const localPreview = ["127.0.0.1", "localhost", "[::1]"].includes(window.location.hostname);
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const lenis = new Lenis({
-      eventsTarget: frame.current,
       autoRaf: true,
-      lerp: 0.085,
+      lerp: 0.065,
+      smoothKeyboard: true,
       syncTouch: false,
       allowNestedScroll: true,
       stopInertiaOnNavigate: true,
-      respectReducedMotion: !localPreview,
+      respectReducedMotion: !smoothScrollEnabled,
+      virtualScroll: ({ event }) =>
+        event.type !== "wheel" || smoothScrollEnabled || !reducedMotion.matches,
       prevent: element => Boolean(element.closest("textarea, select, pre, [contenteditable]")),
     });
     scroller.current = lenis;
@@ -39,7 +47,7 @@ export default function PortfolioFrame({ children, home = false }: { children: R
       lenis.destroy();
       scroller.current = null;
     };
-  }, []);
+  }, [smoothScrollEnabled]);
 
   useEffect(() => {
     scroller.current?.reset();
@@ -47,8 +55,18 @@ export default function PortfolioFrame({ children, home = false }: { children: R
     if (target) scroller.current?.scrollTo(target);
   }, [pathname, hash]);
 
+  function toggleSmoothScroll() {
+    const enabled = !smoothScrollEnabled;
+    setSmoothScrollEnabled(enabled);
+    try {
+      localStorage.setItem(smoothScrollPreference, enabled ? "on" : "off");
+    } catch {
+      // The control still works for the current page.
+    }
+  }
+
   return (
-    <div ref={frame} className="portfolio-landing" id="top" dir={rtl ? "rtl" : "ltr"}>
+    <div className="portfolio-landing" id="top" dir={rtl ? "rtl" : "ltr"}>
       <header className="header">
         <div className="shell bar">
           <Link className="brand" to="/#top">{copy.name}<small>{copy.brand}</small></Link>
@@ -65,7 +83,13 @@ export default function PortfolioFrame({ children, home = false }: { children: R
       {children}
       <footer className="shell">
         <span>{copy.footer}</span>
-        <div className="footer-links"><Link to="/projects">{copy.all} ↗</Link><Link to="/blog">{copy.blog}</Link></div>
+        <div className="footer-links">
+          <Link to="/projects">{copy.all} ↗</Link>
+          <Link to="/blog">{copy.blog}</Link>
+          <button className="smooth-scroll-toggle" type="button" aria-pressed={smoothScrollEnabled} onClick={toggleSmoothScroll}>
+            {copy.smoothScroll}
+          </button>
+        </div>
       </footer>
     </div>
   );

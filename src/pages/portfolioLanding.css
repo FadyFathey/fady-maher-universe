@@ -110,6 +110,11 @@
 .portfolio-landing .showcase-slide > a { display: block; }
 .portfolio-landing .browser a:focus-visible { outline-offset: -4px; }
 .portfolio-landing .footer-links { display: flex; flex-wrap: wrap; gap: 16px; }
+.portfolio-landing .smooth-scroll-toggle { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-landing .smooth-scroll-toggle { display: inline-block; text-decoration: underline; }
+  .portfolio-landing .smooth-scroll-toggle[aria-pressed="true"] { font-weight: 700; }
+}
 .portfolio-landing .client-row a.logo-contrast { background: #142b26; }
 .portfolio-landing[dir="rtl"] h1,
 .portfolio-landing[dir="rtl"] h2 { letter-spacing: 0; }

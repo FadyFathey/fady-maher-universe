@@ -53,6 +53,7 @@ export const landingCopy = {
     whatsapp: "راسلني على واتساب",
     message: "أهلًا فادي، عندي مشروع وحابب أتكلم معاك عنه.",
     footer: "فادي فتحي ماهر · القاهرة، مصر",
+    smoothScroll: "تمرير سلس",
   },
   en: {
     name: "Fady Fathey Maher",
@@ -108,5 +109,6 @@ export const landingCopy = {
     whatsapp: "Message me on WhatsApp",
     message: "Hi Fady, I'd like to talk about a project.",
     footer: "Fady Fathey Maher · Cairo, Egypt",
+    smoothScroll: "Smooth scrolling",
   },
 };
