@@ -1,3 +1,5 @@
+import { brandLaunches } from "./brandLaunches";
+
 export type ProjectCategory = "websites" | "stores" | "booking" | "apps";
 type ProjectAvailability = "live" | "demo" | "archived";
 
@@ -9,15 +11,18 @@ type CaseCopy = {
   delivered: string[];
 };
 
-type ProjectCase = {
+export type ProjectCase = {
   name: string;
   category: ProjectCategory;
   availability: ProjectAvailability;
+  sales?: number;
+  instagram?: string;
   ar: CaseCopy;
   en: CaseCopy;
 };
 
 export const projectCases: Record<string, ProjectCase> = {
+  ...Object.fromEntries(brandLaunches.map(({ project, profile }) => [project.id, profile])),
   "09bcd4a0-daf5-454c-8d27-d1735c73f4d7": {
     name: "Unity Clinics", category: "booking", availability: "live",
     ar: {

@@ -9,6 +9,7 @@ import CaseStudySections from "@/components/CaseStudySections";
 import { projectPath } from "@/lib/slugify";
 import { visibleProjects } from "@/data/portfolioProjects";
 import { projectCases, projectCategories, type ProjectCategory } from "@/data/projectCopy";
+import { formatBrandSales } from "@/data/brandLaunches";
 import { findProjectBySlug } from "@/lib/projects";
 import "./portfolioProjects.css";
 
@@ -81,6 +82,11 @@ export default function ProjectsPage() {
                   </a>
                 )}
                 {detail && <Link className="button secondary" to="#project-delivery">{rtl ? "تفاصيل التنفيذ" : "What I built"} ↓</Link>}
+                {profile?.instagram && (
+                  <a className="button secondary" href={profile.instagram} target="_blank" rel="noopener noreferrer">
+                    {rtl ? "إنستجرام البراند" : "Brand Instagram"} <ArrowUpRight size={15} aria-hidden="true" />
+                  </a>
+                )}
               </div>
             </div>
             {project.image_url && (
@@ -97,6 +103,12 @@ export default function ProjectsPage() {
             <>
               <dl className="case-facts">
                 <div><dt>{rtl ? "دوري" : "My role"}</dt><dd>{detail.role}</dd></div>
+                {profile?.sales && (
+                  <div>
+                    <dt>{rtl ? "مبيعات المتجر" : "Store sales"}</dt>
+                    <dd className="brand-sales"><strong>{formatBrandSales(profile.sales, rtl)}</strong> {rtl ? "جنيه مصري" : "EGP"}</dd>
+                  </div>
+                )}
                 {profile?.availability === "archived" && (
                   <div><dt>{rtl ? "المعاينة" : "Preview"}</dt><dd>{rtl ? "لقطة من المشروع. الرابط الأصلي غير متاح حاليًا." : "Project screenshot. The original URL is currently unavailable."}</dd></div>
                 )}

@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { OptimizedImage } from "@/components/ui/optimized-image";
 import { projectCases, projectCategories } from "@/data/projectCopy";
 import { projectScrollPreviews } from "@/data/projectScrollPreviews";
+import { formatBrandSales } from "@/data/brandLaunches";
 import { projectPath } from "@/lib/slugify";
 import type { ProjectRecord } from "@/lib/projects";
 
@@ -67,6 +68,11 @@ export default function PortfolioProjectCard({ project, rtl }: { project: Projec
         <div className="project-info">
           {profile && <p className="project-category">{projectCategories[lang][profile.category]}</p>}
           <h3><bdi>{profile?.name ?? project.title}</bdi>{detail && <> — {detail.title}</>}</h3>
+          {profile?.sales && (
+            <p className="brand-sales">
+              <strong>{formatBrandSales(profile.sales, rtl)}</strong> {rtl ? "جنيه مبيعات" : "EGP in sales"}
+            </p>
+          )}
           <p>{detail?.summary ?? project.description}</p>
           <span className="link work-card-detail">{rtl ? "شوف تفاصيل التنفيذ" : "See what I built"} <span aria-hidden="true">↗</span></span>
         </div>

@@ -116,6 +116,17 @@
   .portfolio-landing .smooth-scroll-toggle[aria-pressed="true"] { font-weight: 700; }
 }
 .portfolio-landing .client-row a.logo-contrast { background: #142b26; }
+.portfolio-landing .brand-launch-logos {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-block: 18px;
+}
+.portfolio-landing .work-grid.brand-launch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 760px) {
+  .portfolio-landing .brand-launch-logos { grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); }
+}
+@media (max-width: 540px) {
+  .portfolio-landing .work-grid.brand-launch-grid { grid-template-columns: minmax(0, 1fr); }
+}
 .portfolio-landing[dir="rtl"] h1,
 .portfolio-landing[dir="rtl"] h2 { letter-spacing: 0; }
 

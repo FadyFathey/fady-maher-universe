@@ -71,7 +71,7 @@ export default function PortfolioFrame({ children, home = false }: { children: R
         <div className="shell bar">
           <Link className="brand" to="/#top">{copy.name}<small>{copy.brand}</small></Link>
           <nav className="nav" aria-label={copy.nav}>
-            <Link className="nav-section" to={home ? "/#projects" : "/projects"}>{copy.work}</Link>
+            <Link className="nav-section" to={home ? "/#brand-launches" : "/projects"}>{copy.work}</Link>
             <Link className="nav-section" to="/#services">{copy.services}</Link>
             <a className="button secondary nav-contact" href={whatsapp} target="_blank" rel="noopener noreferrer">{copy.contact} ↗</a>
             <button className="button secondary lang-button" type="button" lang={rtl ? "en" : "ar"} onClick={() => void i18n.changeLanguage(rtl ? "en" : "ar")}>

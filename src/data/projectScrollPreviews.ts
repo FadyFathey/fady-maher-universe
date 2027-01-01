@@ -1,4 +1,8 @@
 export const projectScrollPreviews: Record<string, { src: string; seconds: number }> = {
+  "burgundy-boutique": { src: "/brand-work/burgundy-boutique-scroll.jpg", seconds: 8 },
+  vantta: { src: "/brand-work/vantta-scroll.jpg", seconds: 8 },
+  "mr1-accessories": { src: "/brand-work/mr1-accessories-scroll.jpg", seconds: 8 },
+  saluzzi: { src: "/brand-work/saluzzi-scroll.jpg", seconds: 8 },
   "0353d071-a808-4226-b815-9ef726f0f1d2": { src: "/project-previews/0353d071-a808-4226-b815-9ef726f0f1d2.jpg", seconds: 3 },
   "09bcd4a0-daf5-454c-8d27-d1735c73f4d7": { src: "/project-previews/09bcd4a0-daf5-454c-8d27-d1735c73f4d7.jpg", seconds: 8 },
   "147ed5f4-57ae-4907-b245-13fb3837163c": { src: "/project-previews/147ed5f4-57ae-4907-b245-13fb3837163c.jpg", seconds: 4 },
